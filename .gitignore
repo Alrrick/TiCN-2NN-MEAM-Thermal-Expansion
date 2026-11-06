@@ -1,0 +1,23 @@
+# Local article copy: cite its DOI instead of distributing it.
+/Paper_2.pdf
+
+# Regenerated analysis and Python environments
+/results/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local editor and operating-system files
+.DS_Store
+*~
+
+# Development tooling and build artifacts
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# Separate publication checkout
+/publication/

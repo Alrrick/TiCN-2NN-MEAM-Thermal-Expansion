@@ -1,0 +1,7 @@
+LAMMPS (23 Jun 2022 - Update 1)
+
+label loop
+variable j loop 1
+
+log temp_v${j}.log
+log temp_v1.log

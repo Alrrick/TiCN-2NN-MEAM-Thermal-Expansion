@@ -1,0 +1,44 @@
+
+
+#Initial stabilization:
+
+fix 2 all npt temp 300 300 0.1 iso 0 0 1 drag 0.2
+run 50000
+
+unfix 2
+fix 2 all npt temp 300 300 0.1 iso 0 0 1
+run 50000
+
+#------- Loop parameters
+
+variable t0 equal 300
+variable dt equal 100
+variable tprev equal 300
+
+label iloop
+variable i loop 40
+variable t equal ${t0}+$i*${dt}
+
+
+#Temperature ramp:
+
+unfix 2
+fix 2 all npt temp ${tprev} ${t} 0.1 iso 0 0 1
+run 50000
+
+#Stabilization
+
+unfix 2
+fix 2 all npt temp ${t} ${t} 0.1 iso 0 0 1
+run 50000
+
+
+# ---------- Output ---------------------
+
+variable tprev equal ${t}
+next i
+jump temperature_curve.inp iloop
+
+
+
+ 

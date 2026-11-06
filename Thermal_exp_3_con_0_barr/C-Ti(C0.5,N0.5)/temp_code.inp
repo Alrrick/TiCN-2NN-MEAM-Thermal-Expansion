@@ -1,0 +1,72 @@
+
+label loop
+variable j loop 1
+
+log temp_v${j}.log
+
+
+#------- SIMULATION INITIALIZATION -------
+
+units metal         #energy: eV, distance: angstrom, mass: g/mol, time: ps
+atom_style charge   #liquids, solids, metals
+boundary p p p      # p = periodic in x, y, and z
+
+#------- STRUCTURE INFORMATION -------
+
+#crystal structure data file
+read_data Ti(C0.5,N0.5)_v${j}.data
+
+mass 1 47.867
+mass 2 12.0107
+mass 3 14.0067
+
+#------- INTERACTIONS (INTERATOMIC POTENTIAL) -------
+
+pair_style meam/c
+pair_coeff * * library.meam Ti C N TiCN.meam Ti C N
+
+replicate 1 1 1
+
+neighbor 2.0 bin    
+neigh_modify every 20 delay 0 check yes
+
+#------- LAMMPS COMPUTATIONS -------
+
+#**** calculate per-atom potential energy
+compute eperat all pe/atom
+compute 2 all temp
+compute 3 all pressure 2
+#**** custom output of atomic properties
+#__________________________trajectory_name
+dump config all custom 1000 TiCN_v${j}.anim id type q x y z fx fy fz c_eperat
+
+#------- EXECUTION -------
+#Equilibration:
+
+timestep 0.001  #time step
+
+thermo 100
+thermo_style custom step pe ke temp vol press
+thermo_modify lost ignore flush yes
+
+#temperature ensemble:
+
+fix 3 all momentum 10 linear 1 1 1 angular rescale
+
+variable a equal (733428+$j*10) 
+
+velocity all create 300.0 ${a} mom yes rot yes
+
+min_style cg
+minimize 1.0e-5 1.0e-7 1000 1000
+
+include temperature_curve.inp
+
+clear
+next j
+jump temp_code.inp loop
+
+
+
+
+ 

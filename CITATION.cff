@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the associated article when using this research archive."
+type: article
+title: "Thermal expansion of the titanium carbonitride system by molecular dynamics simulations and X-ray diffraction"
+authors:
+  - family-names: Araya-Barr
+    given-names: Alexander
+  - family-names: García
+    given-names: Griselda
+  - family-names: Espinoza
+    given-names: Carlos
+  - family-names: Ramos-Moore
+    given-names: Esteban
+doi: 10.1016/j.rineng.2025.107935
+year: 2025
+journal: Results in Engineering
+volume: 28
+start: '107935'

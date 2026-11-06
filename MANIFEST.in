@@ -1,0 +1,3 @@
+include CONTRIBUTING.md CITATION.cff requirements.txt Paper2_Analysis.ipynb
+recursive-include docs *.md
+recursive-include tests *.py *.csv *.md
