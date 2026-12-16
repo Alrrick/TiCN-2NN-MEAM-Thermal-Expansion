@@ -1,73 +1,74 @@
-# How I check and repeat the analysis
+# Reproducing the thermal expansion analysis
 
-I use this guide to connect my LAMMPS settings, saved measurements, and Python calculations. For the shortest path to running the code, start with my [main guide](../README.md).
+Both [commands](../README.md#quick-start) read the same five LAMMPS logs.
+The averaging window determines which measurements enter the fit. The
+300 K reference sets the length used to convert the slope into a fractional
+change per kelvin.
 
-## Choose the calculation you want to repeat
-
-I provide two commands. They share the same simulation logs but use different averaging and reference choices.
+## Choose the calculation
 
 | Choice | Paper figures: `generate_paper_figures.py` | Sample analysis: `thermal_data_analysis.py` |
 | --- | --- | --- |
-| Samples I average | Whole constant-temperature stage | Final 15 ps by default |
-| Reference lattice value at 300 K | Value from the fitted line; full precision by default | Measured average from the 300 K stage |
-| Experimental values | I include TiC and TiN lattice measurements | I use simulation data only |
+| Averaging window | Whole constant-temperature stage | Final 15 ps by default |
+| Reference lattice value at 300 K | Fitted line at full precision by default | Measured average from the 300 K stage |
+| Experimental values | TiC and TiN lattice measurements | Simulation data only |
 | Main outputs | Figures, tables, and a calculation report | Sample, summary, and fit tables |
 
-I provide whole-plateau averaging for the original publication-table calculation and final-15-ps averaging for the settled part of each stage. I record the selected window and reference in each run so that every result has a clear calculation history.
+The figure command also fits each MD coefficient against carbon fraction.
+The sample command fits each composition separately.
 
-The figure command also fits the results across the five compositions. The sample-analysis command fits each composition separately.
+## Follow the sample calculation
 
-## Follow the sample-analysis calculation
+The default `python thermal_data_analysis.py` command takes six steps.
 
-When I run `python thermal_data_analysis.py`, I follow these steps:
+1. Read complete measurement tables from each log.
+2. Select constant-temperature stages from 300 to 2500 K, excluding the initial settling stage and heating ramps.
+3. Calculate `a = V**(1/3) / 8` for each sample in the cubic box with eight cells per edge.
+4. Select the final 15 ps of each plateau, including both endpoints.
+5. Calculate the mean and sample standard deviation of temperature and lattice parameter.
+6. Fit a straight line and a quadratic curve using the measured mean temperatures.
 
-1. I read the complete measurement tables from each log.
-2. I select the constant-temperature stages from 300 to 2500 K. I leave out the initial settling stage and the heating ramps.
-3. I calculate each lattice parameter from the box volume: `a = V**(1/3) / 8`. This assumes my cubic box has eight unit cells along each side.
-4. I keep the last 15 ps of each selected stage, including both ends of that time interval.
-5. I calculate the average temperature, average lattice parameter, and spread of the samples.
-6. I fit a straight line and a quadratic curve to the averages. I use the measured average temperatures, not just the target temperatures.
-
-I expect 57,730 rows in `samples.csv`, 115 rows in `plateau_summary.csv`, and 10 rows in `fits.csv`. Each default 15 ps window contains 151 samples. The samples file keeps the whole plateau; I apply the window only when making the summaries.
-
-I save lattice parameters in Å in the sample and summary tables. I divide by 10 to get nm before fitting.
+The full plateaus supply 57,730 rows in `samples.csv`. The averaging window
+selects 151 samples per plateau, giving 115 rows in `plateau_summary.csv`
+and 10 rows in `fits.csv`. The sample and summary tables use Å. The code
+divides lengths by 10 before fitting in nm.
 
 ### Read the fit equations
 
-I use these equations, where `T` is temperature and `a` is the lattice parameter:
+Here `T` is temperature in K and `a` is the lattice parameter in nm.
 
 ```text
 Straight line:    a(T) = a0 + a1*T
 Quadratic curve:  a(T) = a0 + a1*T + a2*T²
 ```
 
-The fitted numbers `a0`, `a1`, and `a2` describe the line or curve. I give each temperature point equal weight when fitting. The output also includes R², a score that describes how closely the fit follows the data. A score near 1 means a close fit, but does not by itself prove that the physical model is correct.
+The fitted numbers `a0`, `a1`, and `a2` describe the line or curve. Each temperature point has equal weight. The output also includes R², a score that describes how closely the fit follows the data. A score near 1 means a close fit, but does not by itself prove that the physical model is correct.
 
-For the straight line, I calculate the average expansion coefficient as:
+For a straight line, the average expansion coefficient is the slope divided by the reference length.
 
 ```text
 alpha_average = a1 / a300
 ```
 
-Here, `a300` is the reference lattice value at 300 K. The table above explains how I choose it in each command.
+Here, `a300` is the reference lattice value at 300 K. The table above explains how each command selects it.
 
-For a quadratic curve, I can calculate expansion at a particular temperature with:
+For a quadratic curve, the expansion coefficient varies with temperature.
 
 ```text
 alpha(T) = (a1 + 2*a2*T) / a(T)
 ```
 
-I do not export a single average expansion coefficient for the quadratic fit.
+The average coefficient column stays empty for quadratic fits.
 
 ### Read the spread and error values
 
-In the sample-analysis tables, names ending in `_std` describe the spread of the samples. I calculate the sample standard deviation using `ddof=1`. This spread is not the same as the uncertainty in the average.
+In the sample-analysis tables, names ending in `_std` describe the spread of the samples. The sample standard deviation uses `ddof=1`. This spread is not the same as the uncertainty in the average.
 
-Measurements close together in time can be related. I would need to study that relationship, and compare separate runs, before treating every sample as independent. My [figure guide](FIGURES.md) explains the notebook's original error-bar calculation and its limits.
+Measurements close together in time can be related. Time correlation can reduce the effective number of independent readings. The [figure guide](FIGURES.md) explains the notebook's original error-bar calculation and its limits.
 
 ## Compare the two sets of results
 
-I get the following slopes from the final-15-ps analysis. I show the paper values beside them, in units of 10⁻⁶ nm/K:
+Both columns give slopes in 10⁻⁶ nm/K. The paper column uses whole plateaus.
 
 | Composition | Final 15 ps | Paper Table 1 |
 | --- | ---: | ---: |
@@ -77,9 +78,9 @@ I get the following slopes from the final-15-ps analysis. I show the paper value
 | TiC₀.₂₅N₀.₇₅ | 3.73919 | 3.7399 |
 | TiN | 3.77365 | 3.7719 |
 
-With `generate_paper_figures.py --legacy-rounding`, I reproduce the paper's five linear slopes and average expansion coefficients at the printed precision. I list those values in the [figure guide](FIGURES.md).
+The command `python generate_paper_figures.py --legacy-rounding` reproduces the paper's five linear slopes and average expansion coefficients at the printed precision. See the [figure guide](FIGURES.md).
 
-The reference choice matters too. For TiC, I measure a mean near 0.432615 nm at the 300 K stage. Legacy mode uses the line's fitted and rounded value, 0.4321 nm, as shown in Table 1. The default now retains the full fitted value. This intentionally changes the last digits of alpha and the subsequent composition fits.
+The reference choice matters too. For TiC, the measured mean is near 0.432615 nm at the 300 K stage. Legacy mode uses the line's fitted and rounded value, 0.4321 nm, as shown in Table 1. The default now retains the full fitted value. This intentionally changes the last digits of alpha and the subsequent composition fits.
 
 ## Track each analysis run
 
@@ -97,17 +98,17 @@ notebook. Covariance calculations always use the unrounded model.
 
 `fit_uncertainties.csv` contains uncertainty in the fitted mean at 300 K and,
 for linear fits, propagated uncertainty in slope/fitted_a(300), including
-covariance. These are conditional regression estimates, not uncertainty from
-independent MD runs. A prediction standard error here excludes the additional
+covariance. These estimates describe uncertainty in the regression. Variation across
+independent MD runs requires separate analysis. A prediction standard error here excludes the additional
 scatter of a new observation.
 
 ## Check the saved simulation settings
 
-I analyze one saved trajectory, labeled `v1`, for each of the five compositions. The logs contain the temperature, energy, volume, and pressure needed to follow the heating process and calculate lattice expansion.
+The analysis uses one saved trajectory, labeled `v1`, for each of the five compositions. The logs contain the temperature, energy, volume, and pressure needed to follow the heating process and calculate lattice expansion.
 
-The saved logs identify LAMMPS **23 Jun 2022, Update 1**. I summarize their settings here for readers who want to repeat the simulations:
+The saved logs identify LAMMPS **23 Jun 2022, Update 1**. The table lists the settings for a repeat simulation.
 
-| Setting | Value in my saved files |
+| Setting | Archived value |
 | --- | --- |
 | Crystal | B1 structure: 4096 atoms in 8 × 8 × 8 unit cells |
 | Boundaries | Periodic in all three directions: the box repeats beyond each edge |
@@ -125,22 +126,29 @@ The saved logs identify LAMMPS **23 Jun 2022, Update 1**. I summarize their sett
 | Starting velocity seed | 733438 |
 | Initial energy minimization | Conjugate gradient; tolerances 1e-5 and 1e-7; limits of 1000 iterations and evaluations |
 
-NPT means I control the number of atoms, pressure, and temperature. The temperature and pressure controls can exchange energy with the atomic system. I therefore do not expect its physical total energy to stay fixed, as it would in an ideal constant-energy simulation.
+The NPT ensemble keeps the number of atoms fixed and controls pressure and
+temperature. The thermostat and barostat exchange energy with the system,
+so the total energy of the atoms can fluctuate.
 
-Each full log has 83 measurement blocks. I begin with energy minimization, then an initial settling stage with drag, then a 300 K plateau. I follow these with 40 heating ramps and plateaus, reaching 4300 K. My analysis selects only 300–2500 K. I do not assume the crystal remains stable at the higher temperatures just because the log contains data there.
+Each full log contains 83 measurement blocks. Energy minimization and an
+initial settling stage with drag precede the 300 K plateau. Forty heating
+ramps and plateaus extend to 4300 K. The analysis uses only 300–2500 K.
+The presence of later readings alone does not establish crystal stability.
 
-For readers checking the code, I select block indices 2, 4, …, 46, counting from zero. The expected columns are `Step PotEng KinEng Temp Volume Press`: step number, potential energy, kinetic energy, temperature, volume, and pressure.
+The reader selects block indices 2, 4, …, 46, counting from zero.
+The columns `Step PotEng KinEng Temp Volume Press` give step number,
+potential energy, kinetic energy, temperature, volume and pressure.
 
 ## Use the LAMMPS inputs as a simulation template
 
-I organize each simulation around two input files. `temp_code.inp` sets the structure, atom types, potential, time step, and outputs. `temperature_curve.inp` sets the initial settling stage and the sequence of heating ramps and plateaus.
+Each run uses two input files. `temp_code.inp` sets the structure, atom types, potential, time step, and outputs. `temperature_curve.inp` sets the initial settling stage and the sequence of heating ramps and plateaus.
 
-For a new simulation, I prepare a working directory containing both input scripts, the structure file named by `read_data`, and the potential files `library.meam` and `TiCN.meam`. I use a compatible LAMMPS executable supporting the specified `meam/c` style. From that prepared directory, the run command is:
+For a new simulation, prepare a working directory containing both input scripts, the structure file named by `read_data`, and the potential files `library.meam` and `TiCN.meam`. Use a compatible LAMMPS executable supporting the specified `meam/c` style. Run the command in the prepared directory.
 
 ```bash
 lmp -in temp_code.inp
 ```
 
-I give each new run its own directory and record its starting structure, random seed, potential source, and LAMMPS version. The archived input uses `variable i loop 40`, which extends the heating sequence to 4300 K. In a new input, `variable i loop 22` ends the sequence at 2500 K, the upper temperature used for this analysis.
+Give each new run its own directory and record its starting structure, random seed, potential source, and LAMMPS version. The archived input uses `variable i loop 40`, which extends the heating sequence to 4300 K. In a new input, `variable i loop 22` ends the sequence at 2500 K, the upper temperature used for this analysis.
 
-My [LAMMPS background guide](MD_BACKGROUND.md) explains the physical purpose of these settings. My [other-materials guide](OTHER_MATERIALS.md) shows how I adapt the workflow to another cubic system.
+The [LAMMPS background guide](MD_BACKGROUND.md) explains the physical purpose of these settings. The [other-materials guide](OTHER_MATERIALS.md) shows how to adapt the workflow to another cubic system.

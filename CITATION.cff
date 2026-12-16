@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the associated article when using my simulations or analysis."
+message: "Please cite the associated article when using these simulations or analysis."
 type: software
 title: "TiCN-2NN-MEAM-Thermal-Expansion"
 version: "0.1.0"

@@ -1,4 +1,4 @@
-# How I analyze the LAMMPS logs
+# How the Python package analyzes LAMMPS logs
 
 To follow a calculation, start with the [sample command](../README.md#follow-the-averaging-method-in-section-222).
 It reads the volume at each time step recorded in a plateau, converts it
@@ -16,8 +16,8 @@ uses the same reader and averages each full plateau.
 
 ## Calculate the values in Table 1
 
-I use `TiCN-2NN-MEAM-Thermal-Expansion` as the distribution name and
-`ticn_analysis` for Python imports. Run this example from the repository
+The distribution name is `TiCN-2NN-MEAM-Thermal-Expansion`.
+Python imports use `ticn_analysis`. Run this example from the repository
 root in Python or [Jupyter](../analysis.ipynb).
 
 ```python
@@ -31,9 +31,9 @@ tables = generate_paper_figures(
 print(tables["linear_df"])
 ```
 
-This call writes the figures and tables and returns the tables as pandas DataFrames. A DataFrame is a labeled table that I can inspect or use in further calculations.
+This call writes the figures and tables and returns the tables as pandas DataFrames. A DataFrame is a labeled table for further analysis.
 
-I express sample and summary lattice parameters in Å and fit coefficients in nm-based units. The [output guide](../docs/OUTPUTS.md) defines the exported columns and scales. The [methods guide](../docs/REPRODUCIBILITY.md) explains reference choices and uncertainty calculations.
+Sample and summary tables use Å for lattice parameters. Fits use nm for length. The [output guide](../docs/OUTPUTS.md) defines the exported columns and scales. The [methods guide](../docs/REPRODUCIBILITY.md) explains reference choices and uncertainty calculations.
 
 Look for `System = 0.5` in the printed table. For [case C](../Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md),
 the `alpha` column gives 8.5111 in units of 10⁻⁶ K⁻¹.

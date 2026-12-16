@@ -1,6 +1,6 @@
 # Contributing to TiCN-2NN-MEAM-Thermal-Expansion
 
-I use the [quick-start environment](README.md#quick-start) and run these commands from the repository root.
+Use the [quick-start environment](README.md#quick-start) and run these commands from the repository root.
 
 ```bash
 python -m pip install -r requirements.txt -e '.[dev]'
@@ -15,12 +15,12 @@ CI runs these checks on Python 3.10 and 3.12. `requirements.txt` records the
 validated scientific environment; `pyproject.toml` declares the runtime package
 requirements and development tools. The analysis uses NumPy, pandas, and Matplotlib.
 
-I import the library as `ticn_analysis`. An editable install exposes `ticn-analyze` and `ticn-figures`. The original
+Import the library as `ticn_analysis`. An editable install exposes `ticn-analyze` and `ticn-figures`. The original
 script commands and imports from `thermal_data_analysis` remain supported,
 including the historical `thermal_step_indeces` spelling. An installed wheel
 contains the experimental/literature data but not the large simulation archive;
 pass `--log-root /path/to/Thermal_exp_3_con_0_barr --output-dir /path/to/output`
-when using a wheel. A checkout or editable install defaults to its adjacent archive. I include the logs, inputs, guides and regression fixtures in the source distribution.
+when using a wheel. A checkout or editable install defaults to its adjacent archive. The source distribution includes the logs, inputs, guides and regression fixtures.
 
 ## Code organization
 

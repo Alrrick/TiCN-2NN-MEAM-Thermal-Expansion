@@ -1,80 +1,91 @@
-# The physics behind my LAMMPS simulations
+# How a crystal’s volume reveals thermal expansion
 
-I study how the carbon-to-nitrogen ratio changes the thermal expansion of titanium carbonitride, TiCₓN₁₋ₓ. My aim is to connect atomic motion with a quantity useful at the scale of a coating: how much the material expands when its temperature rises.
+Titanium carbide (TiC) and titanium nitride (TiN) share the B1 crystal
+structure, the arrangement of atoms in rock salt. Carbon and nitrogen
+can occupy the same kind of site. In TiCₓN₁₋ₓ, the carbon fraction `x`
+ranges from 0 for TiN to 1 for TiC.
 
-This guide explains the molecular-dynamics part of our [thermal-expansion paper](https://doi.org/10.1016/j.rineng.2025.107935). I use the experimental lattice values reported there as comparison data; the XRD analysis was performed by other contributors.
+The [study](https://doi.org/10.1016/j.rineng.2025.107935) compared five
+compositions to find how this substitution affects expansion. The result
+matters for coatings because a difference in expansion between a coating
+and its substrate can create stress during heating.
 
-## Why composition matters
+## How the atoms interact
 
-TiC and TiN share the B1, or rock-salt, crystal structure. Carbon and nitrogen occupy the same kind of sites, allowing me to study a continuous composition range. I simulate five carbon fractions: 1, 0.75, 0.5, 0.25, and 0.
+Molecular dynamics follows the motion of atoms in short time steps.
+At each step, LAMMPS calculates forces and updates positions and velocities.
+The [Ti–C–N potential](https://doi.org/10.1016/j.commatsci.2023.112615)
+uses the second-nearest-neighbor modified embedded-atom method (2NN MEAM).
+An atom’s energy depends on the distances and arrangement of nearby atoms.
+In a B1 crystal, each titanium atom has six carbon or nitrogen neighbors
+in the nearest shell and twelve titanium neighbors in the next shell.
 
-When a coating and its substrate expand by different amounts, heating creates internal stress. By calculating expansion across the TiCN composition range, I connect the atomic model to the choice of coating composition.
+Each conventional cubic cell contains four titanium atoms and four carbon
+or nitrogen atoms. A box of 8 × 8 × 8 cells therefore contains 4,096 atoms.
+Periodic boundaries represent the interior of a bulk crystal. An atom that
+leaves one side of the box reappears on the opposite side.
 
-## How I model the atoms
+## How the crystal heats up
 
-I use molecular dynamics to calculate atomic motion in small time steps. At each step, LAMMPS evaluates the forces and updates the atom positions and velocities.
+The simulation uses a time step of one femtosecond (0.001 ps).
+In the NPT ensemble, the number of atoms stays fixed while a thermostat
+controls temperature and a barostat controls pressure. The barostat lets
+the box change size to maintain a target pressure of 0 bar. All three
+edges change by the same fraction.
 
-The forces come from a **2NN MEAM potential**, short for second-nearest-neighbor modified embedded-atom method. I account for both the distances between atoms and the arrangement of their neighbors. In the B1 structure, each titanium atom has six nearest neighbors on carbon or nitrogen sites. Its next shell contains twelve titanium atoms. The second shell helps describe how the crystal responds as the distances between atoms change. I use the Ti–C–N model described in our [potential paper](https://doi.org/10.1016/j.commatsci.2023.112615).
-
-My simulation box contains 4096 atoms arranged in 8 × 8 × 8 conventional unit cells. Each cell contains four titanium atoms and four carbon or nitrogen atoms, giving 512 × 8 = 4096 atoms. I use periodic boundaries in all three directions: atoms leaving one side of the box re-enter through the opposite side. This represents the interior of a bulk crystal.
-
-## How I heat the crystal
-
-I use a time step of 1 femtosecond, or 0.001 ps. I control temperature and pressure with the NPT method. Here, N means a fixed number of atoms, P means controlled pressure, and T means controlled temperature.
-
-The pressure control allows the box to change size as the crystal heats. That change in volume is the basis of my expansion measurement. The archived inputs set the target pressure to 0 bar and apply the same pressure control in all directions.
-
-I begin at 300 K. After initial settling, I alternate a 50 ps heating ramp with a 50 ps constant-temperature plateau. Each ramp raises the target temperature by 100 K. I analyze the plateaus from 300 to 2500 K.
-
-A plateau separates the heating step from the measurement stage. It lets me average the crystal's fluctuations around a fixed target temperature. I record thermodynamic quantities every 100 time steps, which corresponds to 0.1 ps.
+After the crystal settles at 300 K, each 50 ps heating ramp raises the
+target temperature by 100 K. A 50 ps stage at the new target follows.
+During this stage, called a plateau, the measured temperature and volume
+fluctuate. LAMMPS records both every 100 steps (0.1 ps). The analysis uses
+the 23 plateaus from 300 to 2500 K.
 
 ## How volume becomes a lattice parameter
 
-For my cubic box, the side length is the cube root of its volume. Dividing that length by eight gives the lattice parameter of one conventional unit cell:
+The cube root of the box volume gives the length of one edge. Eight cells
+span that edge, so the lattice parameter of one cell is
 
 ```text
 a = V^(1/3) / 8
 ```
 
-I calculate this value for each recorded sample and then average over the chosen part of the plateau. The sample-analysis command uses the last 15 ps by default. The publication-table command uses the whole plateau. I record these choices with every result.
+With LAMMPS `metal` units, volume is in Å³ and length is in Å. Dividing
+by 10 converts Å to nm. The analysis calculates a length for every sample
+before averaging over the last 15 ps (sample command) or the full plateau
+(figure command).
 
-LAMMPS reports length in Å for the `metal` unit system. I divide by 10 when expressing the lattice parameter in nm.
+## How the fits describe expansion
 
-## How I calculate thermal expansion
-
-I first fit a straight line:
+A straight line describes the average change in lattice parameter with
+temperature. Its slope `a1` has units of nm/K. Dividing by the reference
+length at 300 K gives the average linear expansion coefficient in K⁻¹.
 
 ```text
 a(T) = a0 + a1*T
-```
-
-The slope `a1` tells me how quickly the lattice parameter increases with temperature. I divide that slope by a reference lattice parameter at 300 K to obtain the average linear expansion coefficient:
-
-```text
 alpha_average = a1 / a300
 ```
 
-The word *linear* here refers to expansion in length. For small isotropic changes in a cubic material, the fractional volume change is approximately three times the fractional length change.
+Here *linear expansion* refers to length. For small changes in a crystal
+that expands equally in all directions, the fractional change in volume
+is about three times the fractional change in length.
 
-I also fit a quadratic curve:
+A quadratic fit allows the slope to change with temperature. At any
+temperature in the fitted range, the local slope divided by the fitted
+length gives the temperature-dependent expansion coefficient.
 
 ```text
 a(T) = a0 + a1*T + a2*T²
 alpha(T) = (a1 + 2*a2*T) / a(T)
 ```
 
-The quadratic term lets me study curvature in the temperature dependence. I assess the fit to the lattice parameter and the behavior of its coefficients separately: a close fit to the overall expansion does not by itself establish an accurate second-order coefficient.
+## What changes with composition
 
-## What I learn from the composition series
+The simulated average coefficient increased from 6.97 × 10⁻⁶ K⁻¹ for
+TiC to 8.89 × 10⁻⁶ K⁻¹ for TiN. For scale, a constant coefficient of
+8 × 10⁻⁶ K⁻¹ over 100 K corresponds to a length increase of 0.08%.
 
-In the published linear MD results, the average expansion coefficient increases from about 6.97 × 10⁻⁶ K⁻¹ for TiC to 8.89 × 10⁻⁶ K⁻¹ for TiN. The nitrogen-rich compositions therefore show a larger fractional length change per degree in this analysis.
+Figure 5 shows how the lattice parameter changes with temperature.
+Figures 6 and 7 compare the linear and quadratic fits across compositions.
+A close fit to the overall lattice parameter can coexist with substantial
+uncertainty in the small contribution from curvature.
 
-For a sense of scale, a constant coefficient of 8 × 10⁻⁶ K⁻¹ over a 100 K increase gives a fractional length change of about 0.0008, or 0.08%. This is an illustration of the coefficient's meaning; the actual fitted values depend on composition and analysis choice.
-
-I use Figure 5 to inspect lattice expansion with temperature, Figure 6 to compare linear coefficients across compositions, and Figure 7 to examine the quadratic coefficients. The published-value option is:
-
-```bash
-python generate_paper_figures.py --legacy-rounding --output-dir results/paper_legacy
-```
-
-My [figure guide](FIGURES.md) explains the output tables. My [methods guide](REPRODUCIBILITY.md) records the units, settings, and formulas, and my [adaptation guide](OTHER_MATERIALS.md) shows how I apply the same reasoning to another cubic material.
+[Figures and tables](FIGURES.md) · [Methods](REPRODUCIBILITY.md) · [Other materials](OTHER_MATERIALS.md)
