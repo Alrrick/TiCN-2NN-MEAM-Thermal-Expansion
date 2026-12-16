@@ -1,7 +1,11 @@
-# Workflow configuration
+# How I check the Python analysis on GitHub
 
-The automated Python checks run from [ci.yml](ci.yml). GitHub runs this workflow on pushes and pull requests, using Python 3.10 and 3.12.
+I use [GitHub Actions](ci.yml) to test the analysis on Python 3.10 and
+3.12 after each push and pull request. The workflow also builds the
+package and runs both installed commands outside the repository.
 
-For local installation, lint, format, type, test and build commands, see [CONTRIBUTING.md](../../CONTRIBUTING.md).
+You can follow the [development guide](../../CONTRIBUTING.md) to run
+the checks locally. To see which results the tests compare with the
+original analysis, open the [test guide](../../tests/README.md).
 
-[Return to the automation guide](../AUTOMATION.md) or the [repository guide](../../README.md).
+[Automation guide](../AUTOMATION.md) · [Repository guide](../../README.md)

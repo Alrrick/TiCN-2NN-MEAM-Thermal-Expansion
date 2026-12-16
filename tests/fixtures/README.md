@@ -1,13 +1,16 @@
-# Reference data for the regression tests
+# Reference tables for the analysis tests
 
-The [original sample export](archive_samples.csv) contains 57,730 rows.
-The archive test compares every numerical sample with this table.
-The fixture retains the original format. New CSV exports quote composition
-names because they contain commas.
+I kept the [original sample export](archive_samples.csv) so you can check
+the LAMMPS reader against all 57,730 saved readings. The composition
+names contain commas. I preserved the original file here and used
+quotation marks around those names in the new CSV exports.
 
-The original notebook produced [linear](legacy_linear.csv) and
-[quadratic](legacy_quadratic.csv) coefficients for all five compositions.
-The workflow tests compare the output of `--legacy-rounding` against these
-four-decimal values. Separate tests use known equations to check the fits.
+To check the rounding used for the paper, compare the results of
+`--legacy-rounding` with the [linear](legacy_linear.csv) and
+[quadratic](legacy_quadratic.csv) coefficients from the original notebook.
+Both tables cover all five compositions and retain the original rounding
+to four decimal places.
+
+You can run these comparisons together with the tests of the fitting equations.
 
 [Test instructions](../README.md) · [Column names and units](../../docs/OUTPUTS.md)

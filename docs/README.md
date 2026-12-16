@@ -1,10 +1,15 @@
 # TiCN-2NN-MEAM-Thermal-Expansion
 
-## Check a result from the paper
+## Follow a calculation from the paper
 
-To follow Fig. 5, [make the plots](../README.md#quick-start) and open
-[case C](../Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md).
-This crystal has equal amounts of carbon and nitrogen. This example shows why the value in Table 1 differs from the estimate in Eq. (5).
+Here I explain how I used the volume recorded by LAMMPS to calculate
+the expansion coefficients in our paper. You can follow the calculation
+for any of the [five compositions](../Thermal_exp_3_con_0_barr/README.md).
+
+For a first example, try [case C](../Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md).
+This crystal contains equal amounts of carbon and nitrogen. You can
+[plot its lattice parameter](../README.md#quick-start) in Fig. 5, then
+compare the result in Table 1 with the estimate from Eq. (5) below.
 
 | Goal | Guide |
 | --- | --- |
@@ -16,16 +21,25 @@ This crystal has equal amounts of carbon and nitrogen. This example shows why th
 
 ## Estimate expansion from composition
 
-In [Section 4.1 of the paper](https://doi.org/10.1016/j.rineng.2025.107935), the analysis first fits a straight line to the lattice parameter at each composition. A second regression fits the resulting coefficients against the carbon fraction `x`. Here `x = 0` means TiN and `x = 1` means TiC. Temperature `T` ranges from 300 to 2500 K.
+For each composition, I fitted a line to the lattice parameter as a
+function of temperature. I then fitted the resulting coefficients against
+the carbon fraction `x`. This second step lets you estimate expansion
+between the five compositions I simulated.
 
-These are the central estimates from Equations (4) and (5). The paper gives the associated error terms.
+Use `x = 0` for TiN, `x = 1` for TiC and a temperature `T` between 300
+and 2500 K. These are the central estimates from Eqs. (4) and (5).
+[Section 4.1 of our paper](https://doi.org/10.1016/j.rineng.2025.107935)
+gives the corresponding uncertainties.
 
 ```text
 a(x,T) = 0.4236 + 0.0078 x + (3.8865 − 0.7192 x) × 10⁻⁶ T   [nm]
 α_av(x) = (9.1438 − 1.8198 x) × 10⁻⁶                        [K⁻¹]
 ```
 
-For equal amounts of carbon and nitrogen, set `x = 0.5`. Equation (5) gives **8.2339 × 10⁻⁶ K⁻¹**. Table 1 gives **8.5111 × 10⁻⁶ K⁻¹** for that same composition. The equation estimates the trend across all five compositions. The table gives the fit to the individual simulation.
+For case C, substituting `x = 0.5` into Eq. (5) gives **8.2339 × 10⁻⁶ K⁻¹**.
+In Table 1, I obtained **8.5111 × 10⁻⁶ K⁻¹** from the simulation of case C
+alone. The two values differ because Eq. (5) follows the trend across
+all five compositions.
 
 ## Trace a paper result to its files
 

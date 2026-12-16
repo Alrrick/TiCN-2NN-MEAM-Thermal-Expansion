@@ -1,18 +1,22 @@
 # B · TiC₀.₇₅N₀.₂₅ from 300 to 2500 K
 
-The simulation heated a cubic B1 crystal at a target pressure of 0 bar. The box contains
-8 × 8 × 8 conventional cells and 4,096 atoms. The carbon fraction among
-the carbon and nitrogen sites is `x = 0.75`.
+I prepared this crystal by replacing one quarter of the carbon atoms
+in TiC with nitrogen. Three quarters of those sites still contain carbon
+(`x = 0.75`).
 
-The mean lattice parameter over the final 15 ps of each plateau was **4.30764 Å** at
-the 300 K target and **4.38472 Å** at the 2500 K target. To check these
-values, run [the sample analysis](../../README.md#follow-the-averaging-method-in-section-222)
-and find `B-Ti(C0.75,N0.25)` in `results/plateau_summary.csv`.
-Read `latt_mean` for blocks 300 and 2500.
+I heated a cubic B1 crystal of 4,096 atoms at a target pressure of 0 bar.
+The simulation box contained 8 × 8 × 8 conventional cells. Averaging
+the last 15 ps at each target temperature gave a lattice parameter of
+**4.30764 Å** at 300 K and **4.38472 Å** at 2500 K.
 
-Table 1 and Fig. 6 use a linear fit to the 23 whole-plateau means.
-With the fitted 300 K reference and the [original rounding](../../README.md#compare-with-the-printed-tables),
-the average linear expansion coefficient is **8.0430 × 10⁻⁶ K⁻¹**.
+You can check both values by running [the sample analysis](../../README.md#follow-the-averaging-method-in-section-222).
+In `results/plateau_summary.csv`, find `B-Ti(C0.75,N0.25)`
+and read `latt_mean` for blocks 300 and 2500.
+
+For Table 1 and Fig. 6, I averaged each of the 23 plateaus in full and
+fitted a line to those means. Using the fitted 300 K reference and the
+[original rounding](../../README.md#compare-with-the-printed-tables), I obtained
+an average linear expansion coefficient of **8.0430 × 10⁻⁶ K⁻¹**.
 
 ## Read or repeat this run
 

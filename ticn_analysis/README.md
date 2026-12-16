@@ -1,9 +1,14 @@
-# How the Python package analyzes LAMMPS logs
+# How I analyzed the LAMMPS logs
 
-To follow a calculation, start with the [sample command](../README.md#follow-the-averaging-method-in-section-222).
-It reads the volume at each time step recorded in a plateau, converts it
-to a lattice parameter and averages the last 15 ps. The figure command
-uses the same reader and averages each full plateau.
+I wrote `ticn_analysis` to calculate lattice parameters and expansion
+coefficients from the volumes recorded by LAMMPS. You can use the same
+functions from the command line, in [Jupyter](../analysis.ipynb) or in
+your own Python scripts.
+
+For the [sample analysis](../README.md#follow-the-averaging-method-in-section-222),
+I converted each volume to a lattice parameter and averaged the last
+15 ps of each plateau. For the paper figures, I used the same readings
+and averaged each plateau in full.
 
 | Step | Python files |
 | --- | --- |
@@ -16,9 +21,9 @@ uses the same reader and averages each full plateau.
 
 ## Calculate the values in Table 1
 
-The distribution name is `TiCN-2NN-MEAM-Thermal-Expansion`.
-Python imports use `ticn_analysis`. Run this example from the repository
-root in Python or [Jupyter](../analysis.ipynb).
+If you want to compare the five compositions directly, run this example
+from the repository root. The distribution is called
+`TiCN-2NN-MEAM-Thermal-Expansion` and the Python import is `ticn_analysis`.
 
 ```python
 from pathlib import Path
@@ -31,11 +36,18 @@ tables = generate_paper_figures(
 print(tables["linear_df"])
 ```
 
-This call writes the figures and tables and returns the tables as pandas DataFrames. A DataFrame is a labeled table for further analysis.
+The function saves the plots and tables in `results/library_example/`.
+It also returns the tables as pandas DataFrames, so you can work with
+the values directly in Python.
 
-Sample and summary tables use Å for lattice parameters. Fits use nm for length. The [output guide](../docs/OUTPUTS.md) defines the exported columns and scales. The [methods guide](../docs/REPRODUCIBILITY.md) explains reference choices and uncertainty calculations.
+In the printed table, look for `System = 0.5`. This is
+[case C](../Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md).
+The `alpha` column gives **8.5111 × 10⁻⁶ K⁻¹** after applying the scale
+used in Table 1.
 
-Look for `System = 0.5` in the printed table. For [case C](../Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md),
-the `alpha` column gives 8.5111 in units of 10⁻⁶ K⁻¹.
+I kept the sample and summary lengths in Å and converted them to nm
+before fitting. See the [output guide](../docs/OUTPUTS.md) for column
+units and the [methods guide](../docs/REPRODUCIBILITY.md) for reference
+lengths and uncertainties.
 
 [Tests](../tests/README.md) · [Development setup](../CONTRIBUTING.md) · [Repository guide](../README.md)

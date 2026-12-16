@@ -1,16 +1,20 @@
 # Lattice expansion from 300 to 2500 K
 
-Figure 5 shows how the lattice parameter changed with temperature in these
-LAMMPS runs. TiC had the largest cell at 300 K, but TiN showed
-the greatest increase in cell size during heating.
+Here I share the LAMMPS inputs and logs behind Fig. 5 of
+[our paper](https://doi.org/10.1016/j.rineng.2025.107935). You can use
+them to follow how the lattice parameter changed as I heated each crystal.
+TiC had the largest unit cell at 300 K. TiN showed the greatest increase
+in cell size between 300 and 2500 K.
 
 ## Compare the five compositions
 
-The starting structures came from TiC crystals in which nitrogen replaced
-randomly selected carbon atoms.
-At `x = 0.75`, for example, carbon occupies three quarters of those sites.
-The table gives the mean lattice parameter `a` over the final 15 ps of
-each endpoint plateau. The temperatures are the LAMMPS targets.
+I started with TiC and replaced randomly selected carbon atoms with
+nitrogen. For case B, for example, I replaced one carbon atom in four.
+The remaining carbon fraction was `x = 0.75`.
+
+To compare the two ends of the temperature range, I averaged the lattice
+parameter `a` over the last 15 ps at each target temperature. Select a
+case for the calculation or open its log to inspect the readings.
 
 | Case | x | LAMMPS | a at 300 K (Å) | a at 2500 K (Å) |
 | --- | ---: | --- | ---: | ---: |
@@ -20,7 +24,12 @@ each endpoint plateau. The temperatures are the LAMMPS targets.
 | [D · TiC₀.₂₅N₀.₇₅](D-Ti%28C0.25%2CN0.75%29/README.md) | 0.25 | [Log](D-Ti%28C0.25%2CN0.75%29/temp_v1.log) | 4.27041 | 4.35300 |
 | [E · TiN](E-Ti%28C0.0%2CN1.0%29/README.md) | 0 | [Log](E-Ti%28C0.0%2CN1.0%29/temp_v1.log) | 4.24402 | 4.32822 |
 
-[Section 2.2.2 of the paper](https://doi.org/10.1016/j.rineng.2025.107935) describes five runs with different atomic arrangements for each mixed composition. The analysis here uses one archived `v1` run per composition. The [error bars](../docs/FIGURES.md#how-to-interpret-the-error-bars) describe fluctuations within that run. Comparing different arrangements would require measurements from the other runs.
+In [Section 2.2.2](https://doi.org/10.1016/j.rineng.2025.107935), we
+describe five runs with different arrangements of carbon and nitrogen
+for each mixed composition. Here I share one `v1` run per composition.
+The [error bars](../docs/FIGURES.md#how-to-interpret-the-error-bars)
+estimate the uncertainty in each mean within that run. Comparing the
+different atomic arrangements would require the other runs as well.
 
 ## Read the files
 
@@ -31,9 +40,13 @@ each endpoint plateau. The temperatures are the LAMMPS targets.
 | `temp_v1.log` | Read the full run's thermodynamic measurements and LAMMPS output |
 | `log.lammps` | Identify the LAMMPS version and startup commands |
 
-LAMMPS uses the `metal` unit system. In each measurement table, `Step` is the time-step number, `PotEng` and `KinEng` are energies in eV, `Temp` is temperature in K, `Volume` is box volume in Å³, and `Press` is pressure in bar.
+I used the LAMMPS `metal` units. In each table, `Step` counts time steps,
+`PotEng` and `KinEng` give energies in eV, `Temp` gives temperature in K,
+`Volume` gives box volume in Å³ and `Press` gives pressure in bar.
 
-Each run models 4,096 atoms in a periodic box containing 8 × 8 × 8 conventional cells. Each heating ramp and plateau lasts 50 ps. The logs record the full sequence to 4300 K. The analysis selects the 300–2500 K plateaus used for this study.
+Each periodic box contains 4,096 atoms in 8 × 8 × 8 conventional cells.
+I alternated 50 ps heating ramps with 50 ps plateaus. The logs extend
+to 4300 K. For this study I analyzed the plateaus from 300 to 2500 K.
 
 ## Analyze the archive
 
@@ -44,8 +57,12 @@ python thermal_data_analysis.py
 python generate_paper_figures.py --legacy-rounding --output-dir results/paper_legacy
 ```
 
-The first command analyzes the final 15 ps of each plateau. The second follows the whole-plateau, fitted-reference calculation with the original rounding convention. Both write their results to separate output files and leave these simulation records intact.
+The first command gives you the endpoint values above. The second uses
+whole plateaus, a fitted reference at 300 K and the original rounding
+to reproduce the MD coefficients in Table 1. The [methods guide](../docs/REPRODUCIBILITY.md)
+explains how these choices affect the results.
 
-For the equations and exact settings, see the [methods guide](../docs/REPRODUCIBILITY.md). For a new LAMMPS calculation, follow the [simulation-template instructions](../docs/REPRODUCIBILITY.md#use-the-lammps-inputs-as-a-simulation-template) and prepare the structure and potential files in a separate run directory.
+To run a new simulation, prepare the starting structure and both potential
+files in a separate directory and follow the [LAMMPS instructions](../docs/REPRODUCIBILITY.md#use-the-lammps-inputs-as-a-simulation-template).
 
 [Repository guide](../README.md)

@@ -1,10 +1,12 @@
-# Check the analysis against known results
+# How I check the analysis
 
-The tests check the fitting equations against hand calculations and
-compare all 57,730 samples with the [original export](fixtures/README.md).
-After [setting up Python](../README.md#quick-start), run the tests from
-the repository root. The tests read the saved logs, so you can run them
-without LAMMPS.
+I used examples with solutions you can calculate by hand to check the
+fitting equations. To check the LAMMPS reader, I compared all 57,730
+samples with the [original export](fixtures/README.md).
+
+You can run the same checks directly from the saved logs. After
+[setting up Python](../README.md#quick-start), run this command from
+the repository root.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -12,9 +14,9 @@ python -m unittest discover -s tests -v
 
 A successful run ends with `OK`. The workflow tests generate temporary figures and tables, so they take longer than the individual numerical checks.
 
-## Understand the coverage
+## What each test checks
 
-| File | Coverage |
+| File | Calculation or result |
 | --- | --- |
 | [test_analysis.py](test_analysis.py) | Archived sample values, plateau windows, block selection, and a known linear model |
 | [test_numerics.py](test_numerics.py) | Linear and quadratic fits, units, covariance, reference choices, and input validation |
