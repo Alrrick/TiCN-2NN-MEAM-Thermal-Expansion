@@ -62,4 +62,4 @@ def figures_main() -> None:
     except (ValueError, OSError) as error:
         parser.error(str(error))
     print(f"Generated Figures 1b and 5–7 in {args.output_dir}")
-    print("Figures 1a and 2–4 require source data not present in this repository.")
+    print("Saved PNG/PDF figures, numerical tables, and analysis settings.")

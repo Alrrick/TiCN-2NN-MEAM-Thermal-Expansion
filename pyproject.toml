@@ -3,12 +3,17 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ticn-thermal-analysis"
+name = "TiCN-2NN-MEAM-Thermal-Expansion"
 version = "0.1.0"
 description = "Reproducible analysis of archived TiCN thermal expansion simulations"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=2.2,<3", "pandas>=2.2,<3", "matplotlib>=3.10,<4"]
+
+[project.urls]
+Repository = "https://github.com/Alrrick/TiCN-2NN-MEAM-Thermal-Expansion"
+Documentation = "https://github.com/Alrrick/TiCN-2NN-MEAM-Thermal-Expansion/tree/main/docs"
+Paper = "https://doi.org/10.1016/j.rineng.2025.107935"
 
 [project.optional-dependencies]
 dev = ["ruff==0.14.3", "mypy==1.18.2", "build>=1.2,<2"]

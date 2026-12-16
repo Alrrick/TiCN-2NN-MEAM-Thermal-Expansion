@@ -1,3 +1,9 @@
-include CONTRIBUTING.md CITATION.cff requirements.txt Paper2_Analysis.ipynb
+include CONTRIBUTING.md CITATION.cff requirements.txt analysis.ipynb
 recursive-include docs *.md
+recursive-include .github *.md *.yml
+include ticn_analysis/README.md
+recursive-include Thermal_exp_3_con_0_barr *.inp *.log log.lammps *.md
 recursive-include tests *.py *.csv *.md
+
+# Exclude local article/manuscript files from source distributions.
+global-exclude *.[pP][dD][fF] *.[dD][oO][cC] *.[dD][oO][cC][xX] *.[tT][eE][xX] *.odt *.rtf

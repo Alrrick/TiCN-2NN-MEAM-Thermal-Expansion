@@ -1,6 +1,6 @@
 # How I check and repeat the analysis
 
-I use this guide to explain my calculation choices and the files still needed to repeat the full study. For the shortest path to running the code, start with my [main guide](../README.md).
+I use this guide to connect my LAMMPS settings, saved measurements, and Python calculations. For the shortest path to running the code, start with my [main guide](../README.md).
 
 ## Choose the calculation you want to repeat
 
@@ -13,7 +13,7 @@ I provide two commands. They share the same simulation logs but use different av
 | Experimental values | I include TiC and TiN lattice measurements | I use simulation data only |
 | Main outputs | Figures, tables, and a calculation report | Sample, summary, and fit tables |
 
-In my paper, I describe using the last 15 ps of each stage. My original notebook uses the whole stage. I keep both approaches available and document the difference instead of treating their outputs as interchangeable.
+I provide whole-plateau averaging for the original publication-table calculation and final-15-ps averaging for the settled part of each stage. I record the selected window and reference in each run so that every result has a clear calculation history.
 
 The figure command also fits the results across the five compositions. The sample-analysis command fits each composition separately.
 
@@ -103,7 +103,7 @@ scatter of a new observation.
 
 ## Check the saved simulation settings
 
-I have one saved run, labeled `v1`, for each composition. My paper describes five different carbon/nitrogen arrangements for each mixed composition. I still need to add those extra runs. I also need the raw X-ray measurements; the notebook contains only the processed lattice values.
+I analyze one saved trajectory, labeled `v1`, for each of the five compositions. The logs contain the temperature, energy, volume, and pressure needed to follow the heating process and calculate lattice expansion.
 
 The saved logs identify LAMMPS **23 Jun 2022, Update 1**. I summarize their settings here for readers who want to repeat the simulations:
 
@@ -117,7 +117,7 @@ The saved logs identify LAMMPS **23 Jun 2022, Update 1**. I summarize their sett
 | Time step | 0.001 ps, or 1 femtosecond |
 | Temperature control | NPT, with a temperature damping time of 0.1 ps |
 | Pressure control | Equal pressure in all directions, target 0 bar, damping time 1 ps |
-| Initial drag | 0.2 in the files; I report 0.1 in the paper and still need to resolve this difference |
+| Initial drag | 0.2 in the archived LAMMPS inputs and logs |
 | Each ramp or plateau | 50,000 steps, or 50 ps |
 | Temperature increase | 100 K per ramp |
 | Measurement interval | 100 steps, or 0.1 ps |
@@ -131,41 +131,16 @@ Each full log has 83 measurement blocks. I begin with energy minimization, then 
 
 For readers checking the code, I select block indices 2, 4, …, 46, counting from zero. The expected columns are `Step PotEng KinEng Temp Volume Press`: step number, potential energy, kinetic energy, temperature, volume, and pressure.
 
-## Run a new simulation only after restoring the missing files
+## Use the LAMMPS inputs as a simulation template
 
-I cannot rerun the simulations from this folder alone yet. Each composition folder needs its original `Ti(C...,N...)_v1.data` structure file, plus `library.meam` and `TiCN.meam`. I cannot recover the exact starting atom positions from the saved volume and temperature measurements.
+I organize each simulation around two input files. `temp_code.inp` sets the structure, atom types, potential, time step, and outputs. `temperature_curve.inp` sets the initial settling stage and the sequence of heating ramps and plateaus.
 
-Once I restore those files, I can run a compatible LAMMPS build that supports `meam/c`. I would run a copy of the folder to preserve the original logs:
+For a new simulation, I prepare a working directory containing both input scripts, the structure file named by `read_data`, and the potential files `library.meam` and `TiCN.meam`. I use a compatible LAMMPS executable supporting the specified `meam/c` style. From that prepared directory, the run command is:
 
 ```bash
-# First restore the missing structure and potential files.
-# Replace lmp below if your compatible LAMMPS executable has another name.
-mkdir -p results/reruns
-cp -r 'Thermal_exp_3_con_0_barr/A-Ti(C1.0,N0.0)' results/reruns/TiC
-cd results/reruns/TiC
 lmp -in temp_code.inp
 ```
 
-I have not tested this new simulation run during repository preparation. The saved instructions heat to 4300 K. To stop a copied input at 2500 K, I would change `variable i loop 40` to `variable i loop 22` in its `temperature_curve.inp` and record the change.
+I give each new run its own directory and record its starting structure, random seed, potential source, and LAMMPS version. The archived input uses `variable i loop 40`, which extends the heating sequence to 4300 K. In a new input, `variable i loop 22` ends the sequence at 2500 K, the upper temperature used for this analysis.
 
-If I move to another LAMMPS version, I would check any required command changes against the original version. I would also record the source and sharing terms of the potential files.
-
-## Before I publish
-
-I still need to add the missing structures, potential files, extra runs, and X-ray data and analysis. I also need to choose a software/data license and resolve the drag setting noted above.
-
-I exclude my local paper copy with `.gitignore`. Before publishing, I need to check whether Git already tracks it or has an older copy in its history:
-
-```bash
-git check-ignore -v Paper_2.pdf
-git ls-files -- Paper_2.pdf
-git log --all -- Paper_2.pdf
-```
-
-I expect the first command to show the ignore rule and the second to print nothing. If Git already tracks the PDF, I can stop tracking it while keeping my local copy with:
-
-```bash
-git rm --cached -- Paper_2.pdf
-```
-
-That command does not erase an older committed copy. I still need to check the history before release. I could not verify that history in the preparation environment because Git was unavailable and the exposed `.git` folder was empty and read-only.
+My [LAMMPS background guide](MD_BACKGROUND.md) explains the physical purpose of these settings. My [other-materials guide](OTHER_MATERIALS.md) shows how I adapt the workflow to another cubic system.

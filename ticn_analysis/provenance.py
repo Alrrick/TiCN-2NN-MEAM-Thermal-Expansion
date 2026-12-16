@@ -21,7 +21,7 @@ def sha256(path: Path) -> str:
 def write_manifest(output: Path, inputs: list[Path], settings: dict) -> None:
     """Hash inputs and source even when Git metadata is unavailable."""
     packages: dict[str, str | None] = {}
-    for name in ("numpy", "pandas", "matplotlib", "scipy", "seaborn"):
+    for name in ("numpy", "pandas", "matplotlib"):
         try:
             packages[name] = version(name)
         except PackageNotFoundError:

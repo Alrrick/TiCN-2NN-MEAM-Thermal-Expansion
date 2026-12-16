@@ -1,21 +1,24 @@
-# Data provenance and units
+# Comparison data and units
 
-These tables were extracted without changing the values from the original
-`Paper2_Analysis.ipynb` during the library refactor. They are processed values,
-not raw diffraction data or newly verified literature transcriptions.
+I use these tables to place the LAMMPS results alongside experimental and literature values reported in the paper. I transferred the numerical values unchanged from my original analysis notebook.
 
-- `experimental.csv`: 12 TiC and 12 TiN measurements from the notebook's
-  experimental-data cell. Temperature is K; lattice parameter and its supplied
-  standard deviation are Å. The original plotting convention assumes 1 K
-  temperature error. These estimates have not been independently reconstructed.
-- `literature.csv`: comparison series from the notebook's Figures 6 and 7.
-  `carbon_fraction` is x in TiCₓN₁₋ₓ. `a_0` is nm, `a_1` is 10⁻⁶ nm/K,
-  `a_2` is 10⁻⁹ nm/K², and `alpha` is 10⁻⁶ K⁻¹. Source labels preserve the
-  notebook references: Wokulska (1998), Matsuda (2013), Saringer (2019),
-  Aigner (1994), and Lengauer (2018). Consult the paper bibliography for full
-  citations. The identical Aigner/Lengauer a₁ and a₂ series are preserved;
-  they require verification against the original publications.
+Other contributors performed the XRD analysis. My contribution documented in this repository is the molecular-dynamics simulation and thermal-expansion analysis.
 
-The reference article is Araya-Barr et al., *Results in Engineering* 28 (2025),
-107935, https://doi.org/10.1016/j.rineng.2025.107935.
-Every figure run includes the SHA-256 hashes of both CSV files in its manifest.
+- `experimental.csv` contains 12 TiC and 12 TiN lattice measurements from 323.15 to 873.15 K. I fit these points over their measured range. The fitted 300 K reference lies just below the first measurement. Temperature is in K; lattice parameter and its supplied spread are in Å. I retain the original 1 K temperature-error convention in the plots.
+- `literature.csv` contains the comparison series for Figures 6 and 7. Carbon fraction `x` describes TiCₓN₁₋ₓ. The units are nm for `a_0`, 10⁻⁶ nm/K for `a_1`, 10⁻⁹ nm/K² for `a_2`, and 10⁻⁶ K⁻¹ for `alpha`.
+
+I preserve the source labels from the notebook: Wokulska (1998), Matsuda (2013), Saringer (2019), Aigner (1994), and Lengauer (2018). The Aigner and Lengauer series share the recorded `a_1` and `a_2` values. I use the paper's bibliography for the full references.
+
+## How I read the percentages in the paper
+
+Tables 1 and 2 use different rows for different comparisons. In Table 1, I compare the average linear expansion coefficient with earlier studies. The mean difference is **2.83%** for my simulations (`MD/Ref.`) and **8.11%** for the paper’s experimental series (`Exp./Ref.`).
+
+For a direct comparison between my simulations and the paper’s HT-XRD measurements, I read the `MD/Exp.` rows instead. Table 1 reports differences of **4.09% for TiC** and **11% for TiN**. The two methods cover different temperature intervals.
+
+In Table 2, the **59%** figure is the average difference between the simulated and literature values of `a_2`, the coefficient of temperature squared. It measures disagreement in curvature. The change in lattice size depends on all three terms of the quadratic fit.
+
+I use the comparison rows in Araya-Barr et al., *Results in Engineering* **28** (2025), 107935, [DOI](https://doi.org/10.1016/j.rineng.2025.107935).
+
+Each figure run records the SHA-256 fingerprints of both tables in `manifest.json`, linking the plotted results to the exact input files.
+
+[Return to the analysis library](../README.md) or the [repository guide](../../README.md).

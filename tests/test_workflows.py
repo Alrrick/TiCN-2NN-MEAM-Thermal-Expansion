@@ -51,6 +51,8 @@ class WorkflowTests(unittest.TestCase):
                         self.assertTrue(artifact.read_bytes().startswith(signature))
                 manifest = json.loads((destination / "manifest.json").read_text())
                 self.assertEqual(manifest["settings"]["legacy_rounding"], legacy)
+                self.assertEqual(manifest["settings"]["reference"], "fitted")
+                self.assertEqual(manifest["settings"]["window_ps"], 0)
                 self.assertEqual(len(manifest["inputs"]), 7)
                 for path, digest in manifest["inputs"].items():
                     self.assertEqual(sha256(Path(path)), digest)
@@ -77,10 +79,12 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             output = Path(directory)
             self.assertEqual(len(pd.read_csv(output / "fits.csv")), 10)
-            self.assertEqual(
-                json.loads((output / "manifest.json").read_text())["settings"]["reference"],
-                "measured",
-            )
+            manifest = json.loads((output / "manifest.json").read_text())
+            self.assertEqual(manifest["settings"]["reference"], "measured")
+            self.assertEqual(manifest["settings"]["window_ps"], 15)
+            self.assertEqual(len(manifest["inputs"]), 5)
+            for path, digest in manifest["inputs"].items():
+                self.assertEqual(sha256(Path(path)), digest)
 
     def test_parser_rejects_invalid_blocks(self):
         header = "Step PotEng KinEng Temp Volume Press\n"

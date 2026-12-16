@@ -21,3 +21,9 @@ jobs:
       - run: mypy
       - run: python -m unittest discover -s tests -v
       - run: python -m build
+      - name: Check installed commands and packaged comparison data
+        run: |
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          cd "$RUNNER_TEMP"
+          ticn-analyze --log-root "$GITHUB_WORKSPACE/Thermal_exp_3_con_0_barr" --output-dir samples
+          ticn-figures --log-root "$GITHUB_WORKSPACE/Thermal_exp_3_con_0_barr" --output-dir figures

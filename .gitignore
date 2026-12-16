@@ -1,5 +1,19 @@
-# Local article copy: cite its DOI instead of distributing it.
-/Paper_2.pdf
+# Local articles and manuscripts: keep full-text copies out of Git.
+# DOI links and CITATION.cff contain bibliographic attribution only.
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[tT][eE][xX]
+*.odt
+*.rtf
+[Aa]rticle.*
+[Mm]anuscript.*
+[Aa]rticles/
+[Mm]anuscript/
+/Paper_2.*
+/papers/
+[Mm]anuscripts/
+/references/
 
 # Regenerated analysis and Python environments
 /results/
@@ -19,5 +33,5 @@ build/
 dist/
 *.egg-info/
 
-# Separate publication checkout
-/publication/
+# Notebook execution caches
+.ipynb_checkpoints/

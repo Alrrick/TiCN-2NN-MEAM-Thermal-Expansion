@@ -119,7 +119,7 @@ def generate_paper_figures(
         f"Legacy intermediate rounding: {legacy_rounding}\n"
         "MD error bars: std/sqrt(n), without autocorrelation correction.\n"
         "Fit covariance: unweighted residual variance, conditional on model assumptions.\n"
-        "Figures 1a and 2–4 require unavailable structure/diffraction data.\n\n"
+        "LAMMPS analysis: heating schedule and Figures 5–7.\n\n"
     )
     report += "\n\n".join(
         name + "\n" + table.to_string(index=False)

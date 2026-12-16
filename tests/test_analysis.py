@@ -23,7 +23,7 @@ class AnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "samples.csv"
             samples = make_csv_from_log(path)
-            with open(ROOT / "Thermal_exp_3_con_0_barr.csv") as stream:
+            with open(ROOT / "tests" / "fixtures" / "archive_samples.csv") as stream:
                 legacy = list(csv.reader(stream))[1:]
             self.assertEqual(len(samples), 57730)
             self.assertEqual(samples["system"].tolist(), [r[0] + "," + r[1] for r in legacy])
