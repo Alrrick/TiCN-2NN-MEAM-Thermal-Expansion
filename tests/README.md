@@ -1,12 +1,10 @@
-# Checks for the scientific analysis
+# Check the analysis against known results
 
-I use these tests to check that the code reads the archived measurements correctly, follows the stated equations, and generates the expected output files.
-
-[Return to the repository guide](../README.md).
-
-## Run the tests
-
-After installing the project dependencies, I run this command from the repository root:
+I test the fitting equations with examples I can calculate by hand.
+I also compare all 57,730 samples with the [original export](fixtures/README.md).
+After [setting up Python](../README.md#quick-start), run the tests from
+the repository root. The tests read the saved logs, so you can run them
+without LAMMPS.
 
 ```bash
 python -m unittest discover -s tests -v
@@ -21,8 +19,9 @@ A successful run ends with `OK`. The workflow tests generate temporary figures a
 | [test_analysis.py](test_analysis.py) | Archived sample values, plateau windows, block selection, and a known linear model |
 | [test_numerics.py](test_numerics.py) | Linear and quadratic fits, units, covariance, reference choices, and input validation |
 | [test_workflows.py](test_workflows.py) | Command-line execution, both figure precision modes, numerical reference tables, and run records |
-| [fixtures/](fixtures/README.md) | Saved coefficient tables used to check the original rounding convention |
+| [fixtures/](fixtures/README.md) | Archived samples and coefficient tables used to check the original rounding convention |
 
-I use analytical examples to check the mathematics and archived values to check compatibility with the publication workflow. These checks establish numerical behavior under the tested conditions. I assess the physical model through its assumptions and comparisons with the research data.
+For the full set of code and package checks, see the [development guide](../CONTRIBUTING.md)
+and the [GitHub workflow](../.github/workflows/README.md).
 
-For the broader development checks, I follow [CONTRIBUTING.md](../CONTRIBUTING.md). The same check sequence runs through [GitHub Actions](../.github/AUTOMATION.md).
+[Repository guide](../README.md)

@@ -1,45 +1,90 @@
 # TiCN-2NN-MEAM-Thermal-Expansion
 
-When a coating expands more than the material beneath it, repeated heating and cooling can cause the coating to crack or peel away. I studied how changing the balance of carbon and nitrogen in titanium carbonitride (TiCₓN₁₋ₓ) changes its expansion. This helps me compare coating compositions for high-temperature applications such as cutting tools.
+[![Paper DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.rineng.2025.107935-blue)](https://doi.org/10.1016/j.rineng.2025.107935)
+[![Python checks](https://github.com/Alrrick/TiCN-2NN-MEAM-Thermal-Expansion/actions/workflows/ci.yml/badge.svg)](https://github.com/Alrrick/TiCN-2NN-MEAM-Thermal-Expansion/actions/workflows/ci.yml)
 
-I used LAMMPS to simulate five compositions from TiC to TiN over **300–2500 K**. I calculated the forces between atoms with the second-nearest-neighbor modified embedded-atom method (2NN MEAM). From the volume of each simulated crystal, I calculated its **lattice parameter**, the edge length of one repeating crystal cell.
+I used molecular dynamics (MD) to study how cubic titanium carbonitride
+(TiCₓN₁₋ₓ) expands between **300 and 2500 K**. Across all five compositions,
+the crystal expanded as I heated it. **The more nitrogen the crystal
+contained, the more it expanded per degree.** This matters when choosing
+a coating for a cutting tool. If the coating and the material beneath it
+expand by different amounts, repeated heating and cooling can crack the
+coating or cause it to peel away.
 
-This repository contains my molecular dynamics (MD) inputs, logs, and Python analysis for [*Thermal expansion of the titanium carbonitride system by molecular dynamics simulations and X-ray diffraction*](https://doi.org/10.1016/j.rineng.2025.107935). Other contributors performed the high-temperature X-ray diffraction (HT-XRD) analysis. I use their reported TiC and TiN lattice measurements from 323.15 to 873.15 K for comparison.
+Here I share the LAMMPS inputs, logs and Python analysis behind
+[our paper](https://doi.org/10.1016/j.rineng.2025.107935).
+You can make the plots directly from the saved logs.
 
-## What I found
+**[Make your first plot](#quick-start)** ·
+**[Find a result from the paper](#find-a-result-from-the-paper)** ·
+**[Choose a composition](#choose-a-composition)** ·
+**[Run a simulation](docs/REPRODUCIBILITY.md#use-the-lammps-inputs-as-a-simulation-template)**
 
-**Nitrogen-rich crystals expanded more per degree.** The average linear expansion coefficient rose from 6.97 × 10⁻⁶ K⁻¹ for TiC to 8.89 × 10⁻⁶ K⁻¹ for TiN. These values describe the fractional change in length per kelvin. For example, a freely expanding 1 m length of TiN would grow by about 0.89 mm over a 100 K rise at that average rate.
+## How I calculated thermal expansion
 
-I fitted both a straight line and a curve to the lattice parameter as a function of temperature. The two fits answer different questions.
+I used the [Ti–C–N potential my coauthors and I developed](https://github.com/Alrrick/TiCN-2NN-MEAM)
+to calculate the forces between atoms. The potential uses the second
+nearest neighbour modified embedded atom method (2NN MEAM).
 
-| Question | What the paper reports |
-| --- | --- |
-| How much does the crystal expand on average? | My MD estimates of the average linear expansion coefficient differed from literature values by **2.83% on average** (Table 1). |
-| How does the expansion rate change with temperature? | The coefficient of the temperature-squared term differed from literature values by **59% on average** (Table 2). This term had little effect on the overall lattice parameter over the study range. |
+I heated a crystal of 4,096 atoms in steps of 100 K at a target pressure
+of 0 bar. At each temperature I calculated the **lattice parameter**, the
+edge length of one repeating cubic cell. The simulation box has eight
+cells along each edge, so I took the cube root of the box volume and
+divided by eight.
 
-I therefore use the [linear equations from the paper](docs/README.md#estimate-expansion-from-composition) to estimate lattice size and average expansion for a chosen carbon fraction. The simulations give a less reliable estimate of the curvature. Figures 5–7 show how these conclusions follow from the fits.
+I fitted a straight line to the lattice parameter as a function of
+temperature. Dividing its slope by the lattice parameter at 300 K gives
+the average fraction by which the crystal expands per kelvin.
+My values differed from the experimental literature by **2.83% on
+average** (Table 1).
 
-## Find what you need
+I also fitted a curve to see how the expansion rate changes with
+temperature. The coefficient of temperature squared differed from
+literature values by **59% on average** (Table 2). Its contribution to
+the lattice parameter was small over the range I studied. I therefore
+use the [linear equations](docs/README.md#estimate-expansion-from-composition)
+to estimate lattice size and average expansion for a coating composition.
 
-Follow the links from the saved runs to the fitted coefficients and figures.
+## Find a result from the paper
 
-| If you want to… | Start here |
-| --- | --- |
-| Run the analysis and make figures | [Quick start below](#quick-start) |
-| Inspect the LAMMPS inputs and saved runs | [Simulation archive](Thermal_exp_3_con_0_barr/README.md) |
-| Understand the physics, equations, and settings | [Documentation guide](docs/README.md) |
-| Read or reuse the Python implementation | [Analysis library](ticn_analysis/README.md) |
-| Identify the comparison data and units | [Data guide](ticn_analysis/data/README.md) |
-| Check the numerical calculations | [Test guide](tests/README.md) |
-| Understand the automated repository checks | [Automation guide](.github/AUTOMATION.md) |
-| Read the generated CSV tables and figures | [Output guide](docs/OUTPUTS.md) |
-| Adapt the method to another material | [Adaptation guide](docs/OTHER_MATERIALS.md) |
+After you [generate the figures](#quick-start), open `results/paper_figures/`.
+Each plot has a PNG and a PDF copy. The CSV files contain the values I plotted.
+
+| In the paper | What I calculated or compared | Where to look |
+| --- | --- | --- |
+| Fig. 1b | Heating ramps and constant-temperature stages | `figure_01b_heating_schedule.png` and the [LAMMPS inputs](Thermal_exp_3_con_0_barr/README.md) |
+| Fig. 5 | Lattice parameter at each temperature | `figure_05_lattice_parameter.png` and `summary_data.csv` |
+| Table 1 and Fig. 6 | Linear fits and average expansion | `figure_06_linear_coefficients.png` and `linear_df.csv` |
+| Eqs. (4) and (5) | How the linear fit coefficients vary with carbon content | Linear rows in `composition_fits.csv` |
+| Table 2 and Fig. 7 | Curvature of the lattice parameter versus temperature | `figure_07_quadratic_coefficients.png` and `quadratic_df.csv` |
+
+Other contributors performed the high-temperature X-ray diffraction
+(HT-XRD) analysis. In Fig. 5 I compare my simulations with their TiC and
+TiN measurements from 323.15 to 873.15 K. The [comparison data guide](ticn_analysis/data/README.md)
+explains how these measurements and the literature values enter the paper.
+
+## Choose a composition
+
+In TiCₓN₁₋ₓ, `x` is the fraction of carbon among the carbon and nitrogen
+atoms. I use the same case letters A–E as in the [potential study](https://github.com/Alrrick/TiCN-2NN-MEAM#choose-a-composition).
+The last column gives the MD values from Table 1.
+
+| Case and material | x | Average linear expansion coefficient (10⁻⁶ K⁻¹) |
+| --- | ---: | ---: |
+| [A · TiC](Thermal_exp_3_con_0_barr/A-Ti%28C1.0%2CN0.0%29/README.md) | 1 | 6.9696 |
+| [B · TiC₀.₇₅N₀.₂₅](Thermal_exp_3_con_0_barr/B-Ti%28C0.75%2CN0.25%29/README.md) | 0.75 | 8.0430 |
+| [C · TiC₀.₅N₀.₅](Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md) | 0.5 | 8.5111 |
+| [D · TiC₀.₂₅N₀.₇₅](Thermal_exp_3_con_0_barr/D-Ti%28C0.25%2CN0.75%29/README.md) | 0.25 | 8.7606 |
+| [E · TiN](Thermal_exp_3_con_0_barr/E-Ti%28C0.0%2CN1.0%29/README.md) | 0 | 8.8855 |
+
+For example, at the average rate for TiN, a freely expanding length of
+1 m would grow by about 0.89 mm over a 100 K rise.
 
 ## Quick start
 
-I use Python 3.10 or 3.12 with the pinned dependencies. The commands below read the archived logs directly. You only need LAMMPS to run new simulations.
-
-Open a terminal in `TiCN-2NN-MEAM-Thermal-Expansion/`, beside `requirements.txt`. On Linux or macOS, I set up an isolated Python environment and generate the figures as follows.
+Open a terminal in the folder containing [requirements.txt](requirements.txt).
+I use Python 3.10 or 3.12. On Linux or macOS, run these commands to set
+up Python and make the four plots.
 
 ```bash
 python3 -m venv .venv
@@ -48,81 +93,59 @@ python -m pip install -r requirements.txt
 python generate_paper_figures.py
 ```
 
-I save four plots in `results/paper_figures/`, each as a PNG image and a PDF. Open that folder in your file manager to view them. I also save numerical tables, a calculation report, and a record of the settings used.
+Open `results/paper_figures/figure_05_lattice_parameter.png` first.
+Follow one composition from left to right to see how its lattice parameter
+changes as the crystal heats. You can also work through the plots in
+[the Jupyter notebook](analysis.ipynb).
 
-| Paper figure | What I plot | Output filename, before `.png` or `.pdf` |
-| --- | --- | --- |
-| 1b | The simulation heating schedule | `figure_01b_heating_schedule` |
-| 5 | Lattice parameter versus temperature | `figure_05_lattice_parameter` |
-| 6 | Linear fit coefficients and average expansion versus composition | `figure_06_linear_coefficients` |
-| 7 | Quadratic fit coefficients versus composition | `figure_07_quadratic_coefficients` |
+### Compare with the printed tables
 
-To follow the original rounding convention used for the printed paper tables, I run:
+I averaged each full constant-temperature stage, or plateau, in the
+original notebook and used the fitted lattice parameter at 300 K as the
+reference. The figure command keeps full precision by default. To apply
+the original intermediate rounding, run this command and open
+`results/paper_legacy/linear_df.csv`.
 
 ```bash
 python generate_paper_figures.py --legacy-rounding --output-dir results/paper_legacy
 ```
 
-I explain the plots and their comparison values in the [figure guide](docs/FIGURES.md).
+### Follow the averaging method in Section 2.2.2
 
-## Choose an analysis workflow
-
-Section 2.2.2 describes averaging the final 15 ps of each temperature stage. I use the sample command for that calculation. To compare with the printed MD coefficients in Table 1, I use the figure command with the original notebook’s whole-stage averages and `--legacy-rounding`.
-
-| Command | Samples I average | Lattice reference at 300 K | Purpose |
-| --- | --- | --- | --- |
-| `python generate_paper_figures.py` | Whole constant-temperature stage | Fitted value | Figures and composition-dependent coefficients |
-| `python thermal_data_analysis.py` | Final 15 ps of each stage | Measured mean | Sample-level analysis and fits for each composition |
-
-A constant-temperature stage is a **plateau**. A picosecond, written **ps**, is one trillionth of a second. By default, I retain full numerical precision. The figure command's `--legacy-rounding` option applies the original intermediate rounding.
-
-To run the sample analysis:
+For the final 15 picoseconds (ps) of each plateau and a measured mean
+at 300 K as the reference, run the sample analysis.
 
 ```bash
 python thermal_data_analysis.py
 ```
 
-I write `samples.csv`, `plateau_summary.csv`, `fits.csv`, and `manifest.json` into `results/`. The default analysis produces 57,730 sample rows, 115 plateau summaries, and 10 fits. The [output guide](docs/OUTPUTS.md) explains how to read these files.
+In `results/`, I save all 57,730 readings in `samples.csv`, the 115 plateau
+means in `plateau_summary.csv` and 10 fits in `fits.csv`. Each command
+writes its settings and input fingerprints to `manifest.json` in its
+output folder.
 
-To explore whole-plateau averaging while keeping the sample workflow's measured reference:
+To see the effect of the averaging window alone, keep the measured
+reference and repeat the analysis with whole plateaus.
 
 ```bash
 python thermal_data_analysis.py --window-ps 0 --output-dir results/full_plateaus
 ```
 
-I record the window and reference choices with each run. The [methods guide](docs/REPRODUCIBILITY.md) explains their effect on the results.
+## Explore the repository
 
-## Follow the research files
+- [Simulation archive](Thermal_exp_3_con_0_barr/README.md) links each composition to its LAMMPS log.
+- [Guides](docs/README.md) cover the [physical model](docs/MD_BACKGROUND.md), [averaging and fitting](docs/REPRODUCIBILITY.md), [figures](docs/FIGURES.md) and [output tables](docs/OUTPUTS.md).
+- [Python source](ticn_analysis/README.md) shows how I read the logs and fit the data.
+- [Tests](tests/README.md), [contributing guide](CONTRIBUTING.md) and [GitHub workflow](.github/workflows/README.md) explain how I check the analysis.
+- [Other materials](docs/OTHER_MATERIALS.md) explains how to adapt the simulations to another crystal.
 
-I keep the original simulation records in `Thermal_exp_3_con_0_barr/`. Each composition folder holds the LAMMPS setup, heating instructions, and logs. Its README identifies the composition and explains those files.
+## Cite the paper
 
-I use `TiCN-2NN-MEAM-Thermal-Expansion` as the distribution name and `ticn_analysis` for Python imports. The two top-level Python scripts provide command-line access to that library. For an interactive walkthrough, I open [analysis.ipynb](analysis.ipynb) in Jupyter from the repository root and run the cells in order.
+A. Araya-Barr, G. García, C. Espinoza and E. Ramos-Moore.
+[Thermal expansion of the titanium carbonitride system by molecular dynamics simulations and X-ray diffraction](https://doi.org/10.1016/j.rineng.2025.107935).
+*Results in Engineering* **28** (2025), 107935.
 
-I keep the archived sample table in `tests/fixtures/archive_samples.csv` as an independent regression reference. For spreadsheet work, I use the freshly generated CSVs in `results/`.
-
-I explain the physical model in [MD_BACKGROUND.md](docs/MD_BACKGROUND.md), including the 4096-atom cubic cell, NPT temperature and pressure controls, and the conversion from box volume to lattice parameter. The [documentation index](docs/README.md) gives a reading order for the full method.
-
-## Check or extend the code
-
-I run the numerical and workflow checks from the repository root:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-For command options:
-
-```bash
-python thermal_data_analysis.py --help
-python generate_paper_figures.py --help
-```
-
-I describe the test coverage in [tests/README.md](tests/README.md) and the development setup in [CONTRIBUTING.md](CONTRIBUTING.md). `requirements.txt` records the checked package versions; `pyproject.toml` defines the installable library and command-line tools.
-
-## Cite the research
-
-Please cite **Thermal expansion of the titanium carbonitride system by molecular dynamics simulations and X-ray diffraction**, by Alexander Araya-Barr, Griselda García, Carlos Espinoza, and Esteban Ramos-Moore, *Results in Engineering* **28** (2025), 107935. [DOI](https://doi.org/10.1016/j.rineng.2025.107935).
-
-For the interatomic model, please also cite Araya-Barr et al., *Computational Materials Science* **231** (2024), 112615, [DOI](https://doi.org/10.1016/j.commatsci.2023.112615).
-
-I include machine-readable citation details in [CITATION.cff](CITATION.cff).
+If you use this analysis, please cite the paper. I include
+[citation metadata](CITATION.cff) for reference managers.
+If you use the potential, please also cite our
+[2NN MEAM paper](https://doi.org/10.1016/j.commatsci.2023.112615).

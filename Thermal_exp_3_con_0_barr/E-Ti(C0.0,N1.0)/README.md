@@ -1,16 +1,27 @@
-# TiN: LAMMPS run v1
+# E · TiN from 300 to 2500 K
 
-I use this folder for the TiN composition, with carbon fraction `x = 0.00` in TiCₓN₁₋ₓ. The run contains 4096 atoms in a periodic 8 × 8 × 8 conventional-cell box.
+I heated a cubic B1 crystal at a target pressure of 0 bar. The box contains
+8 × 8 × 8 conventional cells and 4,096 atoms. The carbon fraction among
+the carbon and nitrogen sites is `x = 0`.
 
-## Read this run
+Averaging the final 15 ps of each plateau, I obtained **4.24402 Å** at
+the 300 K target and **4.32822 Å** at the 2500 K target. To check these
+values, run [the sample analysis](../../README.md#follow-the-averaging-method-in-section-222)
+and find `E-Ti(C0.0,N1.0)` in `results/plateau_summary.csv`.
+Read `latt_mean` for blocks 300 and 2500.
 
-- [temp_code.inp](temp_code.inp): I define the simulation setup, structure and potential filenames, initial velocities, and output settings here.
-- [temperature_curve.inp](temperature_curve.inp): I define the settling stages, 100 K heating increments, and 50 ps ramps and plateaus here.
-- [temp_v1.log](temp_v1.log): I read the full thermodynamic record from this file.
-- [log.lammps](log.lammps): I retain the LAMMPS version and startup commands here.
+For Table 1 and Fig. 6, I fitted a line to the 23 whole-plateau means.
+Using the fitted 300 K reference and the [original rounding](../../README.md#compare-with-the-printed-tables),
+I obtained an average linear expansion coefficient of **8.8855 × 10⁻⁶ K⁻¹**.
 
-The Python workflow reads `temp_v1.log` alongside the other compositions and selects the plateaus from 300 to 2500 K. In the generated sample tables, I identify this run as `E-Ti(C0.0,N1.0)`.
+## Read or repeat this run
 
-From the repository root, I run `python thermal_data_analysis.py` to calculate the sample and plateau tables. I use `python generate_paper_figures.py` to compare this composition with the complete series.
+- [Simulation log](temp_v1.log) gives the temperature and volume readings used in Fig. 5.
+- [LAMMPS input](temp_code.inp) reads `Ti(C0.0,N1.0)_v1.data` and sets the potential and initial velocities.
+- [Heating schedule](temperature_curve.inp) defines the 50 ps ramps and plateaus in Fig. 1b.
+- [Startup log](log.lammps) records the LAMMPS version and the switch to `temp_v1.log`.
 
-[Return to the simulation archive](../README.md), read the [methods guide](../../docs/REPRODUCIBILITY.md), or open the [repository guide](../../README.md).
+For a new calculation, prepare the structure and both potential files in
+a separate folder with the two inputs. Follow the [run guide](../../docs/REPRODUCIBILITY.md#use-the-lammps-inputs-as-a-simulation-template).
+
+[Compare the five compositions](../README.md) · [Repository guide](../../README.md)

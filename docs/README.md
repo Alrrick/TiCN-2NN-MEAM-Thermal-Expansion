@@ -1,18 +1,19 @@
 # TiCN-2NN-MEAM-Thermal-Expansion
 
-## Methods and results
+## Check a result from the paper
 
-I use these guides to connect the paper's molecular-dynamics analysis with the files and commands in this repository. For installation and a first run, start with the [main README](../README.md).
+To follow Fig. 5, [make the plots](../README.md#quick-start) and open
+[case C](../Thermal_exp_3_con_0_barr/C-Ti%28C0.5%2CN0.5%29/README.md).
+This crystal has equal amounts of carbon and nitrogen. Below I use it
+to show why the value in Table 1 differs from the estimate in Eq. (5).
 
-## Choose a guide
-
-| Guide | What I explain |
+| Goal | Guide |
 | --- | --- |
-| [MD_BACKGROUND.md](MD_BACKGROUND.md) | Why composition affects expansion, how I model the atoms, and how volume becomes a lattice parameter |
-| [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | The LAMMPS settings, averaging windows, fit equations, reference choices, and calculation records |
-| [FIGURES.md](FIGURES.md) | How I generate Figures 1b and 5–7 and relate the coefficients to the paper |
-| [OUTPUTS.md](OUTPUTS.md) | Where I save results, what the tables contain, and which units I use |
-| [OTHER_MATERIALS.md](OTHER_MATERIALS.md) | How I adapt the potential, structure, heating schedule, and analysis for another material |
+| Convert box volume to a lattice parameter | [Molecular dynamics and the 2NN MEAM model](MD_BACKGROUND.md) |
+| Repeat the calculation or prepare a new simulation | [LAMMPS settings, averaging and fits](REPRODUCIBILITY.md) |
+| Plot Figs. 1b and 5–7 and interpret the error bars | [Figures](FIGURES.md) |
+| Find the units and column names in each CSV | [Output tables](OUTPUTS.md) |
+| Study another crystal | [Choosing a potential and testing the model](OTHER_MATERIALS.md) |
 
 ## Estimate expansion from composition
 
@@ -29,7 +30,7 @@ For equal amounts of carbon and nitrogen, I set `x = 0.5`. Equation (5) gives **
 
 ## Trace a paper result to its files
 
-I run the [figure command with the original rounding](../README.md#quick-start) and open `results/paper_legacy/`.
+I run the [figure command with the original rounding](../README.md#compare-with-the-printed-tables) and open `results/paper_legacy/`.
 
 | Paper result | What I inspect |
 | --- | --- |
@@ -39,3 +40,5 @@ I run the [figure command with the original rounding](../README.md#quick-start) 
 | Table 2 and Figure 7 | I compare `a_2` in `quadratic_df.csv` with the literature series to see how well the model captures curvature. |
 
 I keep `manifest.json` with the tables so I can check the averaging window, reference value, rounding choice, and fingerprints of the inputs and [analysis code](../ticn_analysis/README.md).
+
+[Repository guide](../README.md)
